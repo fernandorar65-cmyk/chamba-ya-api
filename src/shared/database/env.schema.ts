@@ -1,0 +1,9 @@
+import Joi from 'joi';
+
+export const envSchema = Joi.object({
+  DB_HOST: Joi.string().required(),
+  DB_PORT: Joi.number().port().required(),
+  DB_USERNAME: Joi.string().required(),
+  DB_PASSWORD: Joi.string().required().allow(''),
+  DB_NAME: Joi.string().required(),
+}).unknown(true);

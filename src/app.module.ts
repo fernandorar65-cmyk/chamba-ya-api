@@ -6,6 +6,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { CreditsModule } from './credits/credits.module.js';
 import { OpportunitiesModule } from './opportunities/opportunities.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
+import { DatabaseModule } from './shared/database/database.module.js';
 import { UsersModule } from './users/users.module.js';
 import { VerificationsModule } from './verifications/verifications.module.js';
 import { SharedModule } from './shared/shared.module.js';
@@ -16,6 +17,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 @Module({
   imports: [
     SharedModule,
+    DatabaseModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
     ObserveModule.forRoot({
