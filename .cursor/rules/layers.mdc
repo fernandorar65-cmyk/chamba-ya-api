@@ -1,0 +1,57 @@
+---
+description: Capas de Clean Architecture en chamba-ya-api. Dominio puro, casos de uso, infraestructura y presentación.
+alwaysApply: true
+---
+
+# Capas
+
+Estas rules gobiernan solo `chamba-ya-api` (NestJS). Si en el contexto aparecen convenciones de otro proyecto (Quarkus, `empresa_id`, Flyway, módulos PLA/TPS), no las uses aquí.
+
+Cada bounded context vive en `src/<context>/`:
+
+```
+src/<context>/
+  domain/            # entidades, value objects, eventos, interfaces de repositorio, excepciones
+  application/       # un use case por archivo, commands, queries, DTO de aplicación
+  infrastructure/    # repos concretos, mappers, adapters (BD, APIs, archivos)
+  presentation/      # controllers, guards, interceptors, pipes, DTO HTTP
+  <context>.module.ts
+```
+
+`src/shared/` es solo kernel: config, filtro global de excepciones, logging. Sin lógica de negocio.
+
+## Dependencias, solo hacia el dominio
+
+`presentation → application → domain ← infrastructure`
+
+- **Domain:** cero NestJS, TypeORM, Prisma ni ningún framework. Constructor privado y factory estática (`Order.create`, `Email.create`). Value objects inmutables y validados en la factory. Repositorios: solo la interfaz.
+- **Application:** orquesta objetos de dominio. Depende solo de interfaces. Sin acceso a BD ni a HTTP.
+- **Infrastructure:** implementa las interfaces. Mapea entidad de dominio ↔ modelo de persistencia. El modelo del ORM no sale de esta capa.
+- **Presentation:** valida entrada, llama un use case, devuelve la respuesta. Sin lógica de negocio.
+
+Transacciones solo en application o infrastructure.
+
+Entre contexts, domain events. No inyectar el servicio de un context en otro.
+
+## Al generar código
+
+1. Nombra el bounded context. Si el límite no está claro, pregunta antes de escribir.
+2. Dominio (entidad, value objects, interfaz de repositorio).
+3. Use case.
+4. Implementación de infraestructura y mapper.
+5. Controller y DTO HTTP.
+6. Registro en el module del context. Exporta solo su API pública.
+
+```typescript
+// domain/value-objects/email.ts — sin framework
+export class Email {
+  private constructor(readonly value: string) {}
+
+  static create(raw: string): Email {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+      throw new InvalidEmailException(raw);
+    }
+    return new Email(raw);
+  }
+}
+```

@@ -1,0 +1,31 @@
+---
+description: SOLID y nombres de use cases, repositorios, módulos, controllers y DTOs en chamba-ya-api.
+alwaysApply: true
+---
+
+# SOLID y nombres
+
+- **S:** un use case = un archivo = una responsabilidad. Un método de controller = una acción.
+- **O:** un caso nuevo es un use case o una strategy nueva. No reabras un use case existente para otra responsabilidad.
+- **L:** toda implementación cumple el contrato de su interfaz. Quien depende de `IOrderRepository` no necesita saber cuál adapter está detrás.
+- **I:** interfaces pequeñas. `IUserRepository`, nunca un repositorio genérico del context.
+- **D:** `Controller → Use case → interfaz de dominio ← implementación`. El controller y el use case no importan la clase concreta.
+
+Binding en el module con custom provider:
+
+```typescript
+{ provide: ORDER_REPOSITORY, useClass: OrderTypeOrmRepository }
+```
+
+El token es la interfaz (o un `Symbol` / clase abstracta). `OrderTypeOrmRepository` solo lo ve el module.
+
+| Artefacto | Nombre |
+|---|---|
+| Use case / query | `CreateOrderUseCase`, `GetOrderByIdQuery` |
+| Repositorio | `IOrderRepository`, `OrderTypeOrmRepository` |
+| Module | `OrdersModule` |
+| Controller | `OrdersController` |
+| DTO | `CreateOrderDto`, `OrderResponseDto` |
+| Value object | `Email`, `OrderStatus`, `Money` |
+
+Todo método público declara el tipo de retorno. `async/await`. Sin callbacks.

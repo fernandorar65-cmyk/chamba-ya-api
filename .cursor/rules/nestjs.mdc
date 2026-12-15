@@ -1,0 +1,26 @@
+---
+description: Módulos NestJS, validación en el borde, errores de dominio y tests por capa en chamba-ya-api.
+alwaysApply: true
+---
+
+# NestJS
+
+- Cada context tiene su `@Module()`. `AppModule` solo importa modules de context y `shared`.
+- Exporta únicamente lo que otro module debe ver. Entre contexts, prefiere eventos.
+- `@Injectable()` solo en clases que Nest instancia.
+- Inyección por constructor. Sin `new` de servicios dentro de un controller.
+- Config con `@nestjs/config` validada (Joi o class-validator). URLs, secretos y puertos solo por variables de entorno.
+- Filtro global de excepciones e interceptor de logging en `src/shared/`.
+- DTO de `presentation/` con class-validator y class-transformer. El `ValidationPipe` rechaza el body antes del use case.
+- El dominio lanza excepciones propias (`OrderNotFoundException`), nunca `HttpException`. El filtro las traduce a HTTP.
+- API pública documentada con decoradores OpenAPI.
+- Tests unitarios de domain y application primero. Infrastructure se prueba en integración.
+
+```typescript
+@Post()
+create(@Body() dto: CreateOrderDto): Promise<OrderResponseDto> {
+  return this.createOrder.execute(dto);
+}
+```
+
+El controller no decide estados, no calcula importes y no habla con el repositorio.
